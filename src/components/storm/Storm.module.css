@@ -1,0 +1,295 @@
+/* The mask that gives it texture also clips it, so the letters rise out of nothing.
+   StormBack.tsx writes --drift, from 0 to 1 while pinned, and --widened, the same in steps. */
+.word {
+  --size: min(27vw, 64svh);
+  position: absolute;
+  top: 48%;
+  left: 2.5vw;
+  display: flex;
+  padding-block: 0.02em;
+  font-family: var(--font-display);
+  font-size: var(--size);
+  font-weight: 900;
+  font-stretch: calc((76 + var(--widened, 0) * 54) * 1%);
+  line-height: 0.76;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  color: var(--accent);
+  transform: translate(calc(var(--drift, 0) * -34vw), -50%);
+}
+
+.word > span {
+  display: block;
+}
+
+/* StormFront.tsx shows them as the section arrives. */
+.late {
+  opacity: 0;
+}
+
+.aside {
+  position: absolute;
+  top: 6.5rem;
+  right: 2rem;
+  width: min(24vw, 21rem);
+  text-align: right;
+}
+
+.pour {
+  display: inline-block;
+  margin-top: 0.9rem;
+  padding-block: 0.4rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  border-bottom: 2px solid var(--accent);
+}
+
+.pour span {
+  display: inline-block;
+  transition: transform 0.35s var(--ease-brand);
+}
+
+@media (hover: hover) {
+  .pour:hover span {
+    transform: translateX(5px);
+  }
+}
+
+/* ---- Splats */
+
+.splat {
+  --size: min(25vw, 42svh);
+  position: absolute;
+  width: var(--size);
+  height: var(--size);
+  container-type: inline-size;
+}
+
+.splat:nth-child(1) {
+  top: 17svh;
+  left: 11vw;
+  rotate: -5deg;
+}
+
+.splat:nth-child(2) {
+  bottom: 7svh;
+  left: 14.5vw;
+  rotate: 4deg;
+}
+
+.splat:nth-child(3) {
+  right: 11vw;
+  bottom: 11svh;
+  rotate: -3deg;
+}
+
+.splat svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+/* Leaving is quick; landing overshoots. */
+.blob {
+  transform: scale(0) rotate(-40deg);
+  transition: transform 0.22s ease-in;
+}
+
+.drop {
+  transform: translate(var(--x), var(--y)) scale(0);
+  transition: transform 0.2s ease-in;
+}
+
+.splat[data-landed] .blob {
+  transform: none;
+  transition: transform 0.6s cubic-bezier(0.2, 1.9, 0.45, 1);
+}
+
+.splat[data-landed] .drop {
+  transform: none;
+  transition: transform 0.75s 0.06s cubic-bezier(0.1, 0.9, 0.25, 1);
+}
+
+.note {
+  position: absolute;
+  inset: 20%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  opacity: 0;
+  transform: scale(0.7);
+  transition:
+    opacity 0.1s,
+    transform 0.1s;
+}
+
+.splat[data-landed] .note {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.2s 0.14s,
+    transform 0.6s 0.14s var(--ease-brand);
+}
+
+.note h3 {
+  font-family: var(--font-display);
+  font-size: 10.5cqw;
+  font-weight: 900;
+  font-stretch: 84%;
+  line-height: 1;
+}
+
+.note h3[data-long] {
+  font-size: 8.6cqw;
+}
+
+.note p {
+  margin-top: 2cqw;
+  font-size: max(5cqw, 0.75rem);
+  font-weight: 500;
+  line-height: 1.28;
+  text-wrap: balance;
+}
+
+/* ---- Wind gauge */
+
+.gauge {
+  position: absolute;
+  bottom: 3svh;
+  left: 50%;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 0.3rem 0.7rem;
+  align-items: baseline;
+  width: 20rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.gauge > :first-child {
+  text-align: right;
+}
+
+.speed {
+  min-width: 4.2ch;
+  font-family: var(--font-display);
+  font-size: 2.1rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-align: center;
+}
+
+.ticks {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  height: 12px;
+}
+
+/* Each lights up when the wind passes it: the step is sharp because of the 40. */
+.ticks > span {
+  width: 3px;
+  height: calc(5px + var(--at) * 7px);
+  border-radius: 2px;
+  background: color-mix(
+    in oklab,
+    var(--accent) calc(clamp(0, (var(--wind, 0) - var(--at)) * 40 + 1, 1) * 100%),
+    rgb(22 18 14 / 0.2)
+  );
+}
+
+@media (max-width: 767px), (max-aspect-ratio: 0.9999) {
+  .word {
+    --size: min(39vw, 34svh);
+    top: 46%;
+    font-stretch: calc((62 + var(--widened, 0) * 50) * 1%);
+    transform: translate(calc(var(--drift, 0) * -66vw), -50%);
+  }
+
+  .aside,
+  .gauge {
+    display: none;
+  }
+
+  .splat {
+    --size: min(54vw, 33svh);
+  }
+
+  .splat:nth-child(1) {
+    top: max(16svh, 8rem);
+    left: -1vw;
+  }
+
+  .splat:nth-child(2) {
+    top: max(52svh, 17.8rem);
+    right: -1vw;
+    bottom: auto;
+    left: auto;
+  }
+
+  .splat:nth-child(3) {
+    right: auto;
+    bottom: 2svh;
+    left: 0;
+  }
+
+  .note {
+    inset: 20%;
+  }
+
+  .note p {
+    margin-top: 1.5cqw;
+    font-size: max(5.4cqw, 0.66rem);
+    line-height: 1.22;
+  }
+}
+
+/* A phone on its side. */
+@media (min-aspect-ratio: 1) and (max-height: 559px) {
+  .aside,
+  .gauge {
+    display: none;
+  }
+
+  .splat {
+    --size: 50svh;
+  }
+
+  .splat:nth-child(1) {
+    top: 24svh;
+    left: 4vw;
+  }
+
+  .splat:nth-child(2) {
+    bottom: 3svh;
+    left: 24vw;
+  }
+
+  .splat:nth-child(3) {
+    right: 10vw;
+    bottom: 14svh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blob,
+  .drop,
+  .note {
+    transform: none;
+    opacity: 0;
+    transition: opacity 0.3s !important;
+  }
+
+  .splat[data-landed] :is(.blob, .drop, .note) {
+    opacity: 1;
+  }
+}

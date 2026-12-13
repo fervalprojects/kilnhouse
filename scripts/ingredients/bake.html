@@ -1,0 +1,80 @@
+<!doctype html>
+<!-- Renders each ingredient to a transparent image for the can labels. See README.md. -->
+<script type="importmap">
+  { "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }
+</script>
+<script type="module">
+  import * as THREE from "three";
+  import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+  import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+  import { createHop } from "./hop.js";
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  renderer.shadowMap.enabled = true;
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  const scene = new THREE.Scene();
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.03).texture;
+  scene.environmentIntensity = 0.75;
+  const key = new THREE.DirectionalLight("#fff3df", 2.4);
+  key.position.set(-3, 5, 5);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.radius = 4;
+  key.shadow.normalBias = 0.02;
+  Object.assign(key.shadow.camera, { left: -3.5, right: 3.5, top: 3.5, bottom: -3.5, near: 0.1, far: 16 });
+  scene.add(key);
+  const camera = new THREE.OrthographicCamera();
+  camera.position.z = 10;
+
+  async function load(name, scans) {
+    if (name === "hop") return createHop(THREE);
+    return (await new GLTFLoader().loadAsync(`${scans}/${name}.glb`)).scene;
+  }
+
+  /** Returns a WebP data URL, cropped to the object. `rotation` is in degrees, `tint`
+   *  multiplies the colour, `crop` keeps part of the render (fractions: x, y, w, h). */
+  window.bake = async (name, { file = name, rotation = [0, 0, 0], size = 512, tint, scans, exposure = 1, crop }) => {
+    const object = await load(file, scans);
+    object.traverse((child) => {
+      if (!child.isMesh) return;
+      child.castShadow = child.receiveShadow = true;
+      if (child.material.isMeshBasicMaterial) {
+        // Some scans are exported unlit.
+        child.material = new THREE.MeshStandardMaterial({ map: child.material.map, roughness: 0.45 });
+        if (!child.geometry.attributes.normal) child.geometry.computeVertexNormals();
+      }
+      child.material.metalness = 0; // several scans leave it at glTF's default of 1
+      child.material.metalnessMap = null;
+      if (tint) child.material.color.multiply(new THREE.Color(...tint));
+    });
+    const pivot = new THREE.Group();
+    pivot.add(object);
+    pivot.rotation.set(...rotation.map(THREE.MathUtils.degToRad));
+    scene.add(pivot);
+    pivot.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(pivot, true);
+    const centre = box.getCenter(new THREE.Vector3());
+    const extent = box.getSize(new THREE.Vector3());
+    const longest = Math.max(extent.x, extent.y);
+    pivot.position.sub(centre);
+    pivot.position.multiplyScalar(4 / longest);
+    pivot.scale.setScalar(4 / longest);
+    const w = (extent.x / longest) * 2.02;
+    const h = (extent.y / longest) * 2.02;
+    Object.assign(camera, { left: -w, right: w, top: h, bottom: -h, near: 0.1, far: 50 });
+    camera.updateProjectionMatrix();
+    renderer.toneMappingExposure = exposure;
+    if (crop) size /= Math.max(crop[2], crop[3]);
+    renderer.setSize(Math.round((size * w) / Math.max(w, h)), Math.round((size * h) / Math.max(w, h)));
+    renderer.render(scene, camera);
+    scene.remove(pivot);
+    const source = renderer.domElement;
+    const [x, y, cw, ch] = crop ?? [0, 0, 1, 1];
+    const out = document.createElement("canvas");
+    out.width = Math.round(source.width * cw);
+    out.height = Math.round(source.height * ch);
+    out.getContext("2d").drawImage(source, -x * source.width, -y * source.height);
+    return out.toDataURL("image/webp", 0.86);
+  };
+  window.ready = true;
+</script>

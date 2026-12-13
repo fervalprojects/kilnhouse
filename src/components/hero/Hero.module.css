@@ -1,0 +1,274 @@
+.back {
+  container-type: size;
+  position: absolute;
+  inset: 0;
+}
+
+/* ---- Backdrop. Only the opacity of the two washes ever changes. */
+.wash {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  background:
+    radial-gradient(70% 75% at 0% 0%, color-mix(in oklab, var(--wash) 58%, transparent), transparent),
+    radial-gradient(75% 80% at 100% 100%, color-mix(in oklab, var(--wash) 72%, transparent), transparent),
+    radial-gradient(55% 60% at 100% 0%, color-mix(in oklab, var(--wash) 34%, transparent), transparent),
+    radial-gradient(55% 60% at 0% 100%, color-mix(in oklab, var(--wash) 32%, transparent), transparent),
+    color-mix(in oklab, var(--wash) 17%, white);
+  will-change: opacity;
+}
+
+.light {
+  position: absolute;
+  width: 90cqmax;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--wash) 46%, transparent), transparent);
+  animation: drift 19s ease-in-out infinite alternate;
+}
+
+.light:nth-child(1) {
+  top: -45cqmax;
+  left: -30cqmax;
+}
+
+.light:nth-child(2) {
+  right: -38cqmax;
+  bottom: -52cqmax;
+  animation-duration: 26s;
+  animation-direction: alternate-reverse;
+}
+
+@keyframes drift {
+  from {
+    transform: translate(-6%, -5%);
+  }
+  to {
+    transform: translate(16%, 13%) scale(1.15);
+  }
+}
+
+.glow {
+  position: absolute;
+  inset: 0 0 var(--spill);
+  background: radial-gradient(
+    closest-side,
+    rgb(255 255 255 / 0.95),
+    rgb(255 255 255 / 0.55) 45%,
+    transparent
+  );
+}
+
+/* Softens the bottom edge into the page as the hero leaves. */
+.fade {
+  position: absolute;
+  inset: 50% 0 calc(-1 * var(--spill));
+  background: linear-gradient(transparent, var(--color-paper));
+  opacity: 0;
+}
+
+/* ---- Names */
+.track {
+  position: absolute;
+  inset: 0;
+  will-change: transform, opacity;
+}
+
+.name {
+  --width: 76cqw;
+  --max-height: 74cqh;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-brush);
+  will-change: transform;
+}
+
+.tilted {
+  position: relative;
+  transform: translateY(-3cqh) rotate(-7deg);
+}
+
+.letters {
+  position: relative;
+  /* --fit is the font size that makes the name one unit wide (lib/hero/hero.ts). */
+  font-size: min(calc(var(--width) * var(--fit, 0.4)), var(--max-height));
+  line-height: 1;
+  white-space: nowrap;
+  color: #120d0a;
+}
+
+/* Two boxes that move in opposite directions wipe what's in them, without painting it
+   again as a clip-path would. Both are the same size: each moves by its own width.
+   The ink reaches outside its box, hence the padding. */
+.sweep {
+  display: block;
+  margin: -0.4em -0.3em;
+  overflow: clip;
+}
+
+.sheet {
+  display: block;
+  position: relative;
+  padding: 0.4em 0.3em;
+}
+
+.ink {
+  display: block;
+  filter: url(#hero-dry-brush);
+}
+
+/* Its picture (scripts/bake-names.mjs), in one of two sizes, which covers the filter's whole box: the ink's and
+   5% more on the left and right, and 25% above and below. */
+.sheet img {
+  position: absolute;
+  top: 0.15em;
+  left: calc(0.33em - 5%);
+  width: calc(110% - 0.66em);
+  max-width: none;
+  height: 1.5em;
+}
+
+.name[data-baked] .ink {
+  visibility: hidden;
+}
+
+.track[data-unfiltered] .ink {
+  filter: none;
+}
+
+/* ---- Splash, behind the letters */
+.splash {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--width) * 1.06);
+  height: min(calc(var(--width) * 0.5), 70cqh);
+  transform: translate(-50%, -50%) rotate(-5deg);
+}
+
+.swipe {
+  position: absolute;
+  color: var(--tone); /* lib/hero/droplets.ts reads it */
+  overflow: clip;
+}
+
+.paint {
+  position: absolute;
+  inset: 0;
+  background: var(--tone);
+  mask: var(--shape) center / 100% 100% no-repeat;
+}
+
+/* The four are one under another in the same picture. */
+.name[data-baked] .paint {
+  background: var(--sheet) 0 calc(var(--row) * 100% / 3) / 100% 400% no-repeat;
+  mask: none;
+}
+
+.droplets {
+  position: absolute;
+  inset: -12%;
+  width: 124%;
+  height: 124%;
+}
+
+/* ---- Controls */
+.front {
+  --tinted: color-mix(in oklab, var(--accent) 45%, var(--color-ink));
+  position: absolute;
+  inset: 0;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.arrow {
+  display: grid;
+  place-items: center;
+  border: 1px solid color-mix(in oklab, var(--accent) 55%, transparent);
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--accent) 12%, rgb(255 255 255 / 0.55));
+  color: var(--tinted);
+  backdrop-filter: blur(14px) saturate(1.4);
+  transition:
+    background-color 0.6s var(--ease-brand),
+    border-color 0.6s var(--ease-brand),
+    scale 0.4s var(--ease-brand);
+}
+
+@media (hover: hover) {
+  .arrow:hover {
+    background: color-mix(in oklab, var(--accent) 30%, rgb(255 255 255 / 0.6));
+    scale: 1.06;
+  }
+}
+
+.arrow:active {
+  scale: 0.92;
+}
+
+.dot {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 8px;
+  background: var(--tinted);
+  opacity: 0.38;
+  transition:
+    width 0.6s var(--ease-brand),
+    background-color 0.6s var(--ease-brand),
+    opacity 0.4s;
+}
+
+[aria-current] > .dot {
+  width: 30px;
+  opacity: 1;
+}
+
+.buy {
+  transition:
+    background-color 0.6s,
+    color 0.6s,
+    scale 0.4s var(--ease-brand);
+}
+
+.buy:active {
+  scale: 0.96;
+}
+
+.front :focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+/* The opposite of the `wide` variant in globals.css. */
+@media (max-width: 767px), (max-aspect-ratio: 0.9999) {
+  .name {
+    --width: min(88cqw, 52cqh);
+    --max-height: 27cqh;
+    place-items: start center;
+  }
+
+  /* Centred at 31% of the screen, above the can, or lower if that would reach the pager. */
+  .tilted {
+    transform: translateY(calc(max(31cqh, 11.2rem) - 50%)) rotate(-7deg);
+  }
+
+  .ink {
+    filter: url(#hero-dry-brush-small);
+  }
+
+  /* Low enough to leave the pager alone. */
+  .splash {
+    top: 66%;
+    height: 22cqh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .light {
+    animation: none;
+  }
+}

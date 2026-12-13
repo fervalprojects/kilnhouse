@@ -1,0 +1,193 @@
+/* The header's state is kept in attributes, so nothing here needs a React render:
+   data-warm    the preloader is on, and the nav is painted but can't be seen
+   data-ready   the preloader is over (lib/logo/intro.ts)
+   data-dark    over a dark section (NavLinks.tsx)
+   An open menu counts as dark. */
+.header {
+  --nav-ink: var(--color-ink);
+  color: var(--nav-ink);
+  transition: color 0.5s var(--ease-brand);
+}
+
+.header[data-dark],
+.header:has([aria-expanded="true"]) {
+  --nav-ink: var(--color-paper);
+}
+
+/* Everything but the logo, which is needed over the preloader. */
+.ui {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.6s var(--ease-brand),
+    visibility 0.6s;
+}
+
+/* The first time Chrome paints its glass and its outlines it stops for a quarter of a
+   second to prepare their shaders. Like this it does it behind the gate, and not while the
+   gate opens. At 0 it wouldn't paint them. */
+.header[data-warm] .ui {
+  opacity: 0.004;
+  visibility: visible;
+  transition: none;
+}
+
+.header[data-ready] .ui {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Two stacked panes that cross-fade, because gradients can't transition. The beer's colour
+   does, but only here at the ends of the tree: on the header it would be a new style for
+   everything in it, in every frame. */
+.glass {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  backdrop-filter: blur(18px) saturate(1.5);
+}
+
+.glass::before,
+.glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  transition:
+    opacity 0.5s var(--ease-brand),
+    --accent 0.8s var(--ease-brand);
+}
+
+.glass::before {
+  background: linear-gradient(
+    100deg,
+    rgb(255 251 243 / 0.72) 45%,
+    color-mix(in oklab, var(--accent) 34%, rgb(255 251 243 / 0.72))
+  );
+}
+
+.glass::after {
+  background: linear-gradient(
+    100deg,
+    rgb(22 18 14 / 0.62) 45%,
+    color-mix(in oklab, var(--accent) 34%, rgb(22 18 14 / 0.62))
+  );
+  opacity: 0;
+}
+
+.header[data-dark] .glass::after,
+.header:has([aria-expanded="true"]) .glass::after {
+  opacity: 1;
+}
+
+.header[data-dark] .glass::before,
+.header:has([aria-expanded="true"]) .glass::before {
+  opacity: 0;
+}
+
+/* Gradient hairline. */
+.hairline {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hairline rect {
+  x: 0.5px;
+  y: 0.5px;
+  width: calc(100% - 1px);
+  height: calc(100% - 1px);
+  rx: 1.875rem; /* half the height of the pill */
+}
+
+.hairlineStart {
+  stop-color: color-mix(in oklab, var(--nav-ink) 18%, transparent);
+}
+
+.hairlineEnd {
+  stop-color: color-mix(in oklab, var(--accent) 75%, transparent);
+  transition: stop-color 0.8s var(--ease-brand);
+}
+
+.activePill {
+  background: color-mix(in oklab, var(--nav-ink) 10%, transparent);
+}
+
+/* Burger: two bars that cross. */
+.bar {
+  position: absolute;
+  left: 13px;
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform 0.5s var(--ease-brand);
+}
+
+.bar:first-child {
+  transform: translateY(-3.5px);
+}
+
+.bar:last-child {
+  transform: translateY(3.5px);
+}
+
+[aria-expanded="true"] > .bar:first-child {
+  transform: rotate(45deg);
+}
+
+[aria-expanded="true"] > .bar:last-child {
+  transform: rotate(-45deg);
+}
+
+/* Full-screen menu, wiped down from the top. */
+.menu {
+  clip-path: inset(0 0 100% 0);
+  visibility: hidden;
+  transition:
+    clip-path 0.7s var(--ease-brand),
+    visibility 0.7s;
+}
+
+.menu[data-open="true"] {
+  clip-path: inset(0);
+  visibility: visible;
+}
+
+.menuItem {
+  transform: translateY(110%);
+  transition: transform 0.35s var(--ease-brand);
+}
+
+.menu[data-open="true"] .menuItem {
+  transform: none;
+  transition: transform 0.9s var(--ease-brand) calc(0.16s + var(--index) * 0.07s);
+}
+
+.toast {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-18px);
+  transition:
+    opacity 0.45s var(--ease-brand),
+    transform 0.45s var(--ease-brand),
+    visibility 0.45s;
+}
+
+.toast[data-open="true"] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu,
+  .menuItem,
+  .menu[data-open="true"] .menuItem,
+  .toast,
+  .bar {
+    transition-duration: 0.01s;
+    transition-delay: 0s;
+  }
+}

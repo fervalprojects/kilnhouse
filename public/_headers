@@ -1,0 +1,14 @@
+# Cloudflare reads this file. The pages themselves keep its default: checked on every visit.
+
+# The name of each of these has a hash of its content.
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Models, the pictures on the labels and the hero's. Their addresses end in a version
+# (next.config.ts), so a new one is seen straight away.
+/models/*
+  Cache-Control: public, max-age=604800
+/ingredients/*
+  Cache-Control: public, max-age=604800
+/brush/*
+  Cache-Control: public, max-age=604800

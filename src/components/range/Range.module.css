@@ -1,0 +1,581 @@
+.range {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4.6svh;
+  padding: 5.4rem max(3vw, var(--safe-right)) 2svh max(3vw, var(--safe-left));
+}
+
+.header {
+  position: relative;
+}
+
+.tag {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.title {
+  margin-top: -0.06em;
+  font-family: var(--font-display);
+  font-size: min(20.6vw, 36svh);
+  font-weight: 900;
+  font-stretch: 100%;
+  line-height: 0.86;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+
+.title em {
+  font-family: var(--font-note);
+  font-size: 1.06em;
+  font-weight: 400;
+  letter-spacing: -0.055em;
+  color: var(--accent);
+  transition: color 0.8s var(--ease-brand);
+}
+
+.claim {
+  position: absolute;
+  top: 0;
+  right: 0;
+  font-size: clamp(0.95rem, 1.3vw, 1.2rem);
+  font-weight: 600;
+}
+
+.cards {
+  --gap: 0.9vw;
+  display: grid;
+  grid-template-columns: repeat(6, min(calc((94vw - 5 * var(--gap)) / 6), 35svh));
+  gap: var(--gap);
+  justify-content: center;
+}
+
+/* ---- A card. --u is a hundredth of its width: everything in it is sized with that. */
+
+.card {
+  --u: min(1cqw, 1.1cqh);
+  position: relative;
+  aspect-ratio: 2 / 3;
+  container-type: size;
+  color: var(--ink);
+}
+
+.body,
+.flipper,
+.side,
+.effects,
+.rim {
+  position: absolute;
+  inset: 0;
+  border-radius: calc(var(--u) * 8);
+}
+
+.body {
+  perspective: 900px;
+  transition: filter 0.45s var(--ease-brand);
+}
+
+/* DIMMED in lib/range/range.ts does the same to the can. */
+.card[data-dimmed="true"] .body {
+  filter: brightness(0.45) saturate(0.85);
+}
+
+.flipper {
+  transform-style: preserve-3d;
+}
+
+.side {
+  overflow: clip;
+  background: radial-gradient(
+    ellipse 78% 58% at 50% 50%,
+    color-mix(in oklab, var(--glow) 62%, #fff) 0%,
+    color-mix(in oklab, var(--glow) 70%, var(--can)) 48%,
+    var(--can) 100%
+  );
+}
+
+/* Not backface-visibility, which WebKit can ignore here, and then the back shows through
+   in mirror writing. Opacity, because a hidden side couldn't take the focus. */
+.flipper:not([data-turned]) .back,
+.flipper[data-turned] .side:not(.back) {
+  opacity: 0;
+}
+
+.side::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--u) * 3.4);
+  border: 1.5px dashed color-mix(in srgb, var(--ink) 55%, transparent);
+  border-radius: calc(var(--u) * 5.6);
+  pointer-events: none;
+}
+
+.name {
+  position: absolute;
+  inset: calc(var(--u) * 8.5) calc(var(--u) * 6) auto;
+  font-family: var(--font-display);
+  font-size: calc(var(--u) * var(--name));
+  font-weight: 900;
+  font-stretch: 72%;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  text-align: center;
+  white-space: nowrap;
+  transition: font-stretch 0.5s var(--ease-brand);
+}
+
+/* The button in the name covers its side of the card. */
+.whole {
+  cursor: pointer;
+}
+
+.whole::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--u) * -10) calc(var(--u) * -8) calc(var(--u) * -150);
+}
+
+.whole:focus-visible {
+  outline: none;
+}
+
+.card:has(.whole:focus-visible) .flipper::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border: 3px solid var(--color-ink);
+  border-radius: calc(var(--u) * 9.5);
+  pointer-events: none;
+}
+
+.box {
+  position: absolute;
+  inset: calc(var(--u) * 33) 20% calc(var(--u) * 29);
+  pointer-events: none;
+}
+
+.style {
+  display: none;
+}
+
+.price {
+  position: absolute;
+  bottom: calc(var(--u) * 9.5);
+  pointer-events: none;
+  left: calc(var(--u) * 9);
+  font-size: calc(var(--u) * 11.5);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.plus {
+  position: absolute;
+  right: calc(var(--u) * 7.5);
+  bottom: calc(var(--u) * 7);
+  display: grid;
+  place-items: center;
+  width: calc(var(--u) * 18);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--can);
+  cursor: pointer;
+  transition: scale 0.4s var(--ease-brand);
+}
+
+/* A bigger target than it looks. */
+.plus::after {
+  content: "";
+  position: absolute;
+  inset: -20%;
+}
+
+.plus:active {
+  scale: 0.9;
+}
+
+.plus svg {
+  width: 56%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+}
+
+.sheen {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle calc(var(--u) * 62) at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    rgb(255 255 255 / 0.5),
+    transparent
+  );
+  mix-blend-mode: soft-light;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card:hover .sheen {
+    opacity: 1;
+  }
+
+  .card:hover .side:not(.back) .name {
+    font-stretch: var(--stretch-to);
+  }
+
+  .plus:hover {
+    scale: 1.14;
+  }
+}
+
+/* ---- The back */
+
+.back {
+  transform: rotateY(180deg);
+}
+
+.back .name {
+  font-size: calc(var(--u) * 11);
+}
+
+.back .box {
+  inset: calc(var(--u) * 25) auto auto calc(var(--u) * 9);
+  width: calc(var(--u) * 32);
+  height: calc(var(--u) * 68);
+}
+
+.facts {
+  position: absolute;
+  top: calc(var(--u) * 27);
+  right: calc(var(--u) * 9);
+  display: grid;
+  gap: calc(var(--u) * 4.6);
+  width: calc(var(--u) * 42);
+  pointer-events: none;
+}
+
+.facts div {
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 40%, transparent);
+}
+
+.facts dt {
+  font-size: calc(var(--u) * 5);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.facts dd {
+  font-family: var(--font-display);
+  font-size: calc(var(--u) * 12);
+  font-weight: 850;
+  font-stretch: 82%;
+  line-height: 1.15;
+}
+
+.notes {
+  position: absolute;
+  inset: calc(var(--u) * 98) calc(var(--u) * 7.5) auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--u) * 1.8);
+  justify-content: center;
+  font-size: calc(var(--u) * 5.4);
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.notes li {
+  padding: calc(var(--u) * 1.2) calc(var(--u) * 3);
+  border: 1px solid color-mix(in srgb, var(--ink) 60%, transparent);
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--can) 60%, transparent);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.add {
+  position: absolute;
+  inset: auto calc(var(--u) * 8) calc(var(--u) * 8);
+  height: calc(var(--u) * 17);
+  border-radius: 99px;
+  background: var(--ink);
+  color: var(--can);
+  font-size: calc(var(--u) * 7.2);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.add:focus-visible,
+.plus:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+/* ---- What happens when it opens */
+
+.effects {
+  overflow: clip;
+  pointer-events: none;
+}
+
+.flash,
+.glare {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.flash {
+  background: #fff;
+}
+
+.ring {
+  position: absolute;
+  top: var(--tap-y, 50%);
+  left: var(--tap-x, 50%);
+  width: calc(var(--u) * 340);
+  aspect-ratio: 1;
+  border: calc(var(--u) * 9) solid rgb(255 255 255 / 0.85);
+  border-radius: 50%;
+  opacity: 0;
+  translate: -50% -50%;
+}
+
+.glare {
+  background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.75) 50%, transparent 62%);
+}
+
+@property --rim-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.rim {
+  inset: calc(var(--u) * -1.6);
+  padding: calc(var(--u) * 1.9);
+  border-radius: calc(var(--u) * 9.6);
+  background: conic-gradient(
+    from var(--rim-angle),
+    #fff,
+    color-mix(in oklab, var(--glow) 70%, #fff) 14%,
+    transparent 34% 50%,
+    #fff 60%,
+    color-mix(in oklab, var(--glow) 70%, #fff) 72%,
+    transparent 88%
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+
+.card[data-open="true"] .rim {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card[data-open="true"] .flash {
+    animation: flash 0.5s ease-out;
+  }
+
+  .card[data-open="true"] .ring {
+    animation: shock 0.8s cubic-bezier(0.1, 0.7, 0.3, 1);
+  }
+
+  .card[data-open="true"] .ring + .ring {
+    animation-delay: 0.13s;
+  }
+
+  .card[data-open="true"] .glare {
+    animation: sweep 0.9s 0.35s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+  }
+
+  .card[data-open="true"] .rim {
+    animation: spin 2.6s linear infinite;
+  }
+}
+
+@keyframes flash {
+  from {
+    opacity: 0.95;
+  }
+}
+
+@keyframes shock {
+  from {
+    opacity: 1;
+    scale: 0;
+  }
+  to {
+    opacity: 0;
+    scale: 1;
+  }
+}
+
+@keyframes sweep {
+  from {
+    opacity: 1;
+    transform: translateX(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(100%);
+  }
+}
+
+@keyframes spin {
+  to {
+    --rim-angle: 360deg;
+  }
+}
+
+/* ---- Phones: the whole range on one screen, the can beside its details. */
+
+@media (max-width: 767px), (max-aspect-ratio: 0.9999) {
+  .range {
+    justify-content: flex-start;
+    gap: 1.6svh;
+    padding: 5.2rem 0.875rem max(1.6svh, var(--safe-bottom));
+  }
+
+  .tag {
+    font-size: 0.8125rem;
+  }
+
+  .title {
+    margin-top: 0.02em;
+    font-size: min(17.5vw, 11svh);
+  }
+
+  .claim {
+    position: static;
+    margin-top: 0.7svh;
+    font-size: clamp(0.8125rem, 1.9svh, 1.2rem);
+  }
+
+  .cards {
+    --gap: clamp(0.5rem, 1.2svh, 1rem);
+    flex: 1;
+    grid-template: repeat(3, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+    min-height: 0;
+  }
+
+  .card {
+    aspect-ratio: auto;
+  }
+
+  .side {
+    background: radial-gradient(
+      ellipse 62% 78% at 31% 52%,
+      color-mix(in oklab, var(--glow) 62%, #fff) 0%,
+      color-mix(in oklab, var(--glow) 70%, var(--can)) 52%,
+      var(--can) 100%
+    );
+  }
+
+  .name {
+    inset: calc(var(--u) * 10) calc(var(--u) * 7) auto 51%;
+    font-size: calc(var(--u) * 12.5);
+    font-stretch: 66%;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .whole {
+    text-align: left;
+  }
+
+  .whole::after {
+    inset: calc(var(--u) * -12) calc(var(--u) * -9) -100cqh -60cqw;
+  }
+
+  .box,
+  .back .box {
+    inset: 10% auto 8% 15%;
+    width: 33%;
+    height: auto;
+  }
+
+  .style {
+    position: absolute;
+    top: calc(var(--u) * 37);
+    right: calc(var(--u) * 6);
+    left: 51%;
+    display: block;
+    pointer-events: none;
+    font-size: max(calc(var(--u) * 6.6), 0.66rem);
+    font-weight: 500;
+    line-height: 1.15;
+  }
+
+  .price {
+    bottom: calc(var(--u) * 10.5);
+    left: 51%;
+    font-size: calc(var(--u) * 8.8);
+  }
+
+  .plus {
+    width: calc(var(--u) * 17);
+  }
+
+  .back .name {
+    inset: calc(var(--u) * 8) calc(var(--u) * 7) auto 51%;
+    font-size: calc(var(--u) * 8.4);
+    white-space: nowrap;
+  }
+
+  .facts {
+    top: calc(var(--u) * 19);
+    right: calc(var(--u) * 7);
+    left: 51%;
+    gap: calc(var(--u) * 0.8);
+    width: auto;
+  }
+
+  .facts div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .facts dd {
+    font-size: calc(var(--u) * 7.4);
+  }
+
+  .notes {
+    inset: calc(var(--u) * 48) calc(var(--u) * 6) auto 51%;
+    gap: calc(var(--u) * 1);
+    justify-content: flex-start;
+    font-size: calc(var(--u) * 4.3);
+  }
+
+  .notes li {
+    padding: calc(var(--u) * 0.6) calc(var(--u) * 1.9);
+  }
+
+  .add {
+    inset: auto calc(var(--u) * 7) calc(var(--u) * 7) 51%;
+    height: calc(var(--u) * 14);
+    font-size: calc(var(--u) * 5.8);
+  }
+}
+
+/* A phone on its side. */
+@media (min-aspect-ratio: 1) and (max-height: 559px) {
+  .range {
+    gap: 2svh;
+    padding-top: 4.9rem;
+  }
+
+  .title {
+    font-size: 22svh;
+  }
+}
